@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Badminton Pro 3D - Cầu Lông Đỉnh Cao</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Thanh tỷ số trên cùng -->
+  <header id="scoreboard" class="hidden">
+    <div class="player-score p1-card">
+      <div class="avatar-dot" id="hud-p1-color"></div>
+      <div class="p-info">
+        <span class="p-name" id="hud-p1-name">MINH HOÀNG</span>
+        <span class="p-role" id="hud-p1-serve">● Đang giao cầu</span>
+      </div>
+      <div class="score-num" id="score-p1">0</div>
+    </div>
+
+    <div class="match-center">
+      <div class="match-title">BWF PRO COURT</div>
+      <div class="match-target">Chạm <span id="win-target-label">11</span> điểm</div>
+      <div class="top-actions">
+        <button id="btn-camera" title="Đổi góc nhìn Camera (Phím C)">🎥 Góc nhìn: Chuẩn</button>
+        <button id="btn-sound" title="Bật/Tắt âm thanh">🔊</button>
+        <button id="btn-menu" title="Về Menu">⚙️ Menu</button>
+      </div>
+    </div>
+
+    <div class="player-score p2-card">
+      <div class="score-num" id="score-p2">0</div>
+      <div class="p-info right">
+        <span class="p-name" id="hud-p2-name">TUẤN KIỆT</span>
+        <span class="p-role" id="hud-p2-serve"></span>
+      </div>
+      <div class="avatar-dot" id="hud-p2-color"></div>
+    </div>
+  </header>
+
+  <!-- Thông báo pha cầu / điểm số giữa màn hình -->
+  <div id="toast-banner" class="hidden">
+    <div id="toast-main">ĐẬP CẦU UY LỰC!</div>
+    <div id="toast-sub">128 km/h</div>
+  </div>
+
+  <!-- Chỉ dẫn phím điều khiển nhanh dưới màn hình -->
+  <footer id="controls-bar" class="hidden">
+    <div class="ctrl-group" id="ctrl-p1-hint">
+      <span class="badge p1-badge">VĐV 1</span>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Di chuyển</span>
+      <span><kbd>J</kbd> / <kbd>Space</kbd> Giao &amp; Phông cầu</span>
+      <span><kbd>K</kbd> Bật nhảy Đập cầu</span>
+      <span><kbd>L</kbd> Bỏ nhỏ sát lưới</span>
+    </div>
+    <div class="ctrl-group hidden" id="ctrl-p2-hint">
+      <span class="badge p2-badge">VĐV 2</span>
+      <span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Di chuyển</span>
+      <span><kbd>1</kbd> / <kbd>/</kbd> Giao &amp; Phông</span>
+      <span><kbd>2</kbd> / <kbd>.</kbd> Đập cầu</span>
+      <span><kbd>3</kbd> / <kbd>,</kbd> Bỏ nhỏ</span>
+    </div>
+  </footer>
+
+  <!-- Màn hình Menu chọn chế độ & 2 nhân vật -->
+  <div id="menu-overlay">
+    <div class="menu-panel">
+      <div class="menu-header">
+        <span class="menu-tag">3D REALISTIC ATHLETE EDITION</span>
+        <h1>CẦU LÔNG ĐỈNH CAO</h1>
+        <p>Chuyển động vận động viên mượt mà • Vật lý cầu lông thực tế • Sân chuẩn quốc tế</p>
+      </div>
+
+      <div class="mode-row">
+        <div class="setting-block">
+          <label>Chế độ chơi</label>
+          <div class="segmented" id="mode-select">
+            <button class="seg-btn active" data-mode="1p">1 Người (Đấu AI)</button>
+            <button class="seg-btn" data-mode="2p">2 Người (Cùng máy)</button>
+          </div>
+        </div>
+
+        <div class="setting-block" id="difficulty-block">
+          <label>Trình độ đối thủ AI</label>
+          <div class="segmented" id="diff-select">
+            <button class="seg-btn" data-diff="easy">Dễ</button>
+            <button class="seg-btn active" data-diff="medium">Chuyên nghiệp</button>
+            <button class="seg-btn" data-diff="hard">Cao thủ</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <label>Điểm thắng</label>
+          <div class="segmented" id="points-select">
+            <button class="seg-btn" data-pts="7">7 Điểm</button>
+            <button class="seg-btn active" data-pts="11">11 Điểm</button>
+            <button class="seg-btn" data-pts="21">21 Điểm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="characters-grid">
+        <!-- Chọn Nhân Vật 1 -->
+        <div class="char-selector">
+          <h3>🏃 Nhân vật Sân Dưới (Bạn / P1)</h3>
+          <div class="char-cards" id="p1-char-list"></div>
+        </div>
+
+        <!-- Chọn Nhân Vật 2 -->
+        <div class="char-selector">
+          <h3 id="p2-selector-title">🏃 Nhân vật Sân Trên (Đối thủ / P2)</h3>
+          <div class="char-cards" id="p2-char-list"></div>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <button id="btn-start-match" class="primary-btn">🏸 BẮT ĐẦU TRẬN ĐẤU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn hình Kết thúc trận đấu -->
+  <div id="gameover-overlay" class="hidden">
+    <div class="gameover-card">
+      <div class="trophy">🏆</div>
+      <h2 id="winner-title">MINH HOÀNG CHIẾN THẮNG!</h2>
+      <p id="final-score-text">Tỷ số chung cuộc: 11 - 7</p>
+      <div class="gameover-btns">
+        <button id="btn-rematch" class="primary-btn">🔄 Đấu lại ngay</button>
+        <button id="btn-back-menu" class="secondary-btn">⚙️ Đổi nhân vật / Chế độ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thư viện Three.js 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="js/audio.js"></script>
+  <script src="js/court.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/athlete.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
